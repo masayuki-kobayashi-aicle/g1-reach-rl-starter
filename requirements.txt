@@ -1,0 +1,6 @@
+mujoco>=3.3
+stable-baselines3>=2.4
+gymnasium>=1.0
+torch
+huggingface_hub
+numpy

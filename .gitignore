@@ -1,0 +1,6 @@
+models/
+runs/
+__pycache__/
+*.zip
+.venv/
+!pretrained/*.zip
