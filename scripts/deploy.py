@@ -20,16 +20,23 @@ ap.add_argument("--model", default="pretrained/reach")
 ap.add_argument("--target", type=float, nargs=3, required=True, metavar=("X", "Y", "Z"), help="骨盤座標の目標 (m)")
 ap.add_argument("--scale", type=float, default=REAL_ACTION_SCALE, help="1 ステップの最大の動き (rad)")
 ap.add_argument("--max-steps", type=int, default=300)
+ap.add_argument("--check-only", action="store_true", help="実機: 起動前の確認だけして終わる（何も送らない）")
 ap.add_argument("--robot", metavar="IFACE", help="実機のネットワークインターフェース名。無ければ sim")
 args = ap.parse_args()
 
 env = G1ReachEnv(args.xml)
 model = SAC.load(args.model, env=env, device="cpu")
-if args.robot:
+if args.robot and not args.check_only:
     print("実機で右腕を動かす。確認: 1) ロボットが自立している 2) 周囲に人・物が無い 3) 非常停止を手元に置いた")
     if input("すべて満たしていれば yes と入力: ").strip() != "yes":
         sys.exit("中止")
     backend = UnitreeBackend(args.robot)
+elif args.robot:
+    backend = UnitreeBackend(args.robot)
+    if args.check_only:
+        problems = backend.preflight()
+        print("OK（何も送っていない）" if not problems else "外れた: " + " / ".join(problems))
+        sys.exit(1 if problems else 0)
 else:
     backend = SimBackend(env)
 result = run(backend, model, env, args.target, args.max_steps, args.scale, real=bool(args.robot))
