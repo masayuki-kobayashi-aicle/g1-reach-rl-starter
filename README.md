@@ -10,7 +10,7 @@ Unitree G1 の右腕を、強化学習（SAC + HER）で「机の前の目標へ
 - 学習の良し悪しを、目視ではなく数値で判定するスクリプト（`scripts/evaluate.py`）
 - 踏んだ落とし穴の一覧（`docs/pitfalls.md`）
 - 学習済みの重み（`pretrained/reach.zip`）
-- 実機（G1 29DoF、右腕だけを arm_sdk で動かす）へ出す制御ループと安全の仕組み、手順（`docs/deploy.md`。**実機は未検証**）
+- 実機（G1 29DoF）へ出す制御ループ。純正の立位制御は残し、`rt/arm_sdk` で腕だけを借りる。確認済みの作りに合わせた（`docs/deploy.md`。**この方策の実機実行は未確認**）
 
 ## 動かす（bash で 1 コマンドずつ）
 ```bash
@@ -19,7 +19,7 @@ Unitree G1 の右腕を、強化学習（SAC + HER）で「机の前の目標へ
 ./run.sh eval    # 学習済み（pretrained/reach）を数値で評価。--random で比較
 ./run.sh train --steps 60000   # 自分で学習（CPU で約 15 分）→ runs/reach.zip
 ./run.sh sim     # 実機と同じ制御ループを sim で通す（TARGET="x y z" で目標を変える）
-./run.sh real <iface>          # 実機（右腕のみ・脚は本体任せ）。未検証。docs/deploy.md を先に読む
+./run.sh real <iface>          # 実機（右腕のみ・脚と腰は本体の立位制御）。docs/deploy.md を先に読む
 ```
 流れ: 学習（SAC+HER）→ sim で数値評価 → sim でデプロイのループ確認 → 実機（未検証）。
 
@@ -36,7 +36,7 @@ Unitree G1 の右腕を、強化学習（SAC + HER）で「机の前の目標へ
 基準を満たしていない所は、改善の余地として残してある（接触の罰を強くする、学習を長くする、など）。
 
 ## 限界（正直に）
-- **実機では確認していない。** デプロイのコードは書いたが、動かしたのは sim だけ。目標位置を得る知覚も無い。机の寸法、骨盤の高さ、PD ゲインは仮の値。
+- **この方策を実機で動かしたことは無い。** デプロイのコードは、実機で確認済みの arm_sdk の作りに合わせたが、動かしたのは sim だけ。目標位置を得る知覚も無い。机の寸法、骨盤の高さ、PD ゲインは仮の値。
 - 脚と腰は、可動域で固定した理想化。G1 は直立で歩かない前提。
 - 目標は「腕をランダムに振った手先の位置」で、実際の物の位置ではない。
 - 設定とステップ数のどちらが効いたか（`docs/pitfalls.md` の 4）は切り分けていない。
@@ -50,7 +50,7 @@ g1_reach/deploy.py     制御ループ（SimBackend / UnitreeBackend）と安全
 scripts/               fetch_model / train / evaluate / deploy
 docs/concepts.md       報酬の考え方（文章だけ）
 docs/pitfalls.md       つまずきやすい所
-docs/deploy.md         実機へのデプロイ（未検証）
+docs/deploy.md         実機へのデプロイ
 pretrained/reach.zip   学習済みの重み
 ```
 

@@ -12,7 +12,7 @@ case "$cmd" in
   train) $PY scripts/train.py "$@" ;;                              # 例: ./run.sh train --steps 60000
   eval)  $PY scripts/evaluate.py "$@" ;;                           # 既定は pretrained/reach。--model runs/reach で自分の学習結果
   sim)   $PY scripts/deploy.py --target $TARGET "$@" ;;            # 実機と同じ制御ループを sim で通す
-  real)  [ $# -ge 1 ] || { echo "使い方: ./run.sh real <ネットワークインターフェース名>（docs/deploy.md を先に読む。未検証）"; exit 2; }
+  real)  [ $# -ge 1 ] || { echo "使い方: ./run.sh real <ネットワークインターフェース名>（docs/deploy.md を先に読む）"; exit 2; }
          iface="$1"; shift; $PY scripts/deploy.py --target $TARGET --robot "$iface" "$@" ;;
   *) sed -n '2,3p' "$0"; echo "TARGET=\"x y z\" ./run.sh sim  で目標を変える" ;;
 esac
