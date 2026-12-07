@@ -10,16 +10,18 @@ Unitree G1 の右腕を、強化学習（SAC + HER）で「机の前の目標へ
 - 学習の良し悪しを、目視ではなく数値で判定するスクリプト（`scripts/evaluate.py`）
 - 踏んだ落とし穴の一覧（`docs/pitfalls.md`）
 - 学習済みの重み（`pretrained/reach.zip`）
+- 実機（G1 29DoF、右腕だけを arm_sdk で動かす）へ出す制御ループと安全の仕組み、手順（`docs/deploy.md`。**実機は未検証**）
 
-## 動かす
+## 動かす（bash で 1 コマンドずつ）
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python scripts/fetch_model.py                      # 公式モデルを取る（約 54 MB）
-python scripts/evaluate.py --model pretrained/reach # 学習済みを評価
-python scripts/train.py --steps 60000              # 自分で学習（CPU で約 15 分）
-python scripts/evaluate.py --random                # 比較: ランダム行動
+./run.sh setup   # venv と依存（torch を含むので数分）
+./run.sh fetch   # 公式の G1 モデルを取る（約 54 MB）
+./run.sh eval    # 学習済み（pretrained/reach）を数値で評価。--random で比較
+./run.sh train --steps 60000   # 自分で学習（CPU で約 15 分）→ runs/reach.zip
+./run.sh sim     # 実機と同じ制御ループを sim で通す（TARGET="x y z" で目標を変える）
+./run.sh real <iface>          # 実機（右腕のみ・脚は本体任せ）。未検証。docs/deploy.md を先に読む
 ```
+流れ: 学習（SAC+HER）→ sim で数値評価 → sim でデプロイのループ確認 → 実機（未検証）。
 
 ## 結果（2026-12-07、30 エピソード、シード 5000〜5029）
 | 項目 | 学習済み | 目安にした基準 |
@@ -34,7 +36,7 @@ python scripts/evaluate.py --random                # 比較: ランダム行動
 基準を満たしていない所は、改善の余地として残してある（接触の罰を強くする、学習を長くする、など）。
 
 ## 限界（正直に）
-- **sim のみ。実機では確認していない。** 机の寸法、骨盤の高さ、PD ゲインは仮の値。
+- **実機では確認していない。** デプロイのコードは書いたが、動かしたのは sim だけ。目標位置を得る知覚も無い。机の寸法、骨盤の高さ、PD ゲインは仮の値。
 - 脚と腰は、可動域で固定した理想化。G1 は直立で歩かない前提。
 - 目標は「腕をランダムに振った手先の位置」で、実際の物の位置ではない。
 - 設定とステップ数のどちらが効いたか（`docs/pitfalls.md` の 4）は切り分けていない。
@@ -42,10 +44,13 @@ python scripts/evaluate.py --random                # 比較: ランダム行動
 
 ## 構成
 ```
+run.sh                 入口（setup / fetch / train / eval / sim / real）
 g1_reach/env.py        環境（Dict 観測・疎報酬・接触の罰）
-scripts/               fetch_model / train / evaluate
+g1_reach/deploy.py     制御ループ（SimBackend / UnitreeBackend）と安全
+scripts/               fetch_model / train / evaluate / deploy
 docs/concepts.md       報酬の考え方（文章だけ）
 docs/pitfalls.md       つまずきやすい所
+docs/deploy.md         実機へのデプロイ（未検証）
 pretrained/reach.zip   学習済みの重み
 ```
 

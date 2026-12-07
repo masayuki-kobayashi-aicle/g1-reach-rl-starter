@@ -4,3 +4,5 @@ gymnasium>=1.0
 torch
 huggingface_hub
 numpy
+# 実機デプロイ（./run.sh real）にだけ必要。公式の README に従って入れる:
+# https://github.com/unitreerobotics/unitree_sdk2_python

@@ -16,7 +16,7 @@ from g1_reach.env import REACH_EPS, G1ReachEnv
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--xml", default="models/unitree-g1-mujoco/assets/scene_33dof.xml")
-ap.add_argument("--model", default="runs/reach")
+ap.add_argument("--model", default="pretrained/reach")
 ap.add_argument("--episodes", type=int, default=30)
 ap.add_argument("--random", action="store_true", help="学習せずランダム行動（比較用）")
 args = ap.parse_args()
