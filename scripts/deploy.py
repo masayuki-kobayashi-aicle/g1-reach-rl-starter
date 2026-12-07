@@ -26,6 +26,15 @@ args = ap.parse_args()
 
 env = G1ReachEnv(args.xml)
 model = SAC.load(args.model, env=env, device="cpu")
+CAUTION = """
+==================== 注意（実機）====================
+  この方策と、このデプロイのコードは、実機で動かして確認していない（sim のみ）。
+  腕が机や体に当たる、腰が揺れる、通信が切れると重みが残る、などが起こりうる。
+  最初は吊り下げ・低い目標・非常停止を手元に。詳細: docs/deploy.md
+=====================================================
+"""
+if args.robot:
+    print(CAUTION)
 if args.robot and not args.check_only:
     print("実機で右腕を動かす。確認: 1) ロボットが自立している 2) 周囲に人・物が無い 3) 非常停止を手元に置いた")
     if input("すべて満たしていれば yes と入力: ").strip() != "yes":
